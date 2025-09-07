@@ -1,0 +1,45 @@
+local Toggle = MainTab:CreateToggle({
+    Name = "Expose Tiles ESP",
+    CurrentValue = false,
+    Flag = "TileESP",
+    Callback = function(Value)
+        -- First time setup
+        if not _G.TileESPSetup then
+            _G.TileOriginalColors = {}
+            _G.TileWrongPaths = {}
+            _G.TileScanned = false
+            _G.TileESPSetup = true
+
+            for _, v in pairs(workspace:GetDescendants()) do
+                if v:IsA("BasePart") and v.Parent and string.find(v.Parent.Name, "Segment") then
+                    if not _G.TileOriginalColors[v] then
+                        _G.TileOriginalColors[v] = v.Color
+                    end
+
+                    if not _G.TileScanned then
+                        if v.CanCollide == false then
+                            _G.TileWrongPaths[v] = true
+                        end
+                    end
+                end
+            end
+
+            _G.TileScanned = true
+        end
+
+        -- Toggle ON/OFF
+        for v, originalColor in pairs(_G.TileOriginalColors) do
+            if v and v:IsA("BasePart") then
+                if Value == true then
+                    if _G.TileWrongPaths[v] then
+                        v.Color = Color3.fromRGB(255, 0, 0) -- unsafe
+                    else
+                        v.Color = Color3.fromRGB(0, 255, 0) -- safe
+                    end
+                else
+                    v.Color = originalColor -- restore
+                end
+            end
+        end
+    end,
+})
